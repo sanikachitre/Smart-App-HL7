@@ -169,10 +169,12 @@
       var query = "Observation?patient=" + encodeURIComponent(patientId) +
         "&code=" + encodeURIComponent(codes.join(",")) + "&_count=100";
       return client.request(query).then(function (bundle) {
+        var requestedCodes = ["8302-2", "85354-9", "8480-6", "8462-4", "2085-9", "13457-7"];
         return ((bundle && bundle.entry) || [])
           .map(function (entry) { return entry && entry.resource; })
           .filter(function (resource) {
-            return resource && resource.resourceType === "Observation";
+            return resource && resource.resourceType === "Observation" &&
+              observationHasRequestedCode(resource, requestedCodes);
           });
       });
     }
@@ -210,17 +212,12 @@
       setResult("hdl", quantityText(hdl), observationDate(hdl));
       setResult("ldl", quantityText(ldl), observationDate(ldl));
 
-      if (bpPanel) {
-        var panelSystolic = componentQuantity(bpPanel, "8480-6");
-        var panelDiastolic = componentQuantity(bpPanel, "8462-4");
-        var panelDate = observationDate(bpPanel);
-        if (panelSystolic && panelDiastolic) {
-          setResult("blood-pressure",
-            panelSystolic.value + " " + panelSystolic.unit + " / " +
-            panelDiastolic.value + " " + panelDiastolic.unit, panelDate);
-        } else {
-          setResult("blood-pressure", "Not recorded", panelDate);
-        }
+      var panelSystolic = componentQuantity(bpPanel, "8480-6");
+      var panelDiastolic = componentQuantity(bpPanel, "8462-4");
+      if (bpPanel && panelSystolic && panelDiastolic) {
+        setResult("blood-pressure",
+          panelSystolic.value + " " + panelSystolic.unit + " / " +
+          panelDiastolic.value + " " + panelDiastolic.unit, observationDate(bpPanel));
       } else if (systolic || diastolic) {
         var sys = quantity(systolic);
         var dia = quantity(diastolic);
@@ -238,21 +235,37 @@
     // only the most recent observation for that code.
     function latestForCode(observations, code) {
       return observations.filter(function (observation) {
-        return observationCode(observation) === code;
+        return observationCode(observation, code);
       }).sort(function (a, b) {
         return observationTimestamp(b) - observationTimestamp(a);
       })[0] || null;
     }
 
-    // This reads the first coding entry from Observation.code.coding and returns
-    // its code. The student should see only the requested LOINC observations used.
-    function observationCode(observation) {
+    // This checks Observation.code and each component code against the requested
+    // LOINC list. The student should see an empty state if no requested result exists.
+    function observationHasRequestedCode(observation, requestedCodes) {
       var codings = observation && observation.code && observation.code.coding;
-      if (!Array.isArray(codings)) return null;
-      var match = codings.filter(function (coding) {
-        return coding && coding.system === "http://loinc.org";
-      })[0];
-      return match ? match.code : null;
+      var hasCode = Array.isArray(codings) && codings.some(function (coding) {
+        return coding && coding.system === "http://loinc.org" && requestedCodes.indexOf(coding.code) !== -1;
+      });
+      var components = observation && observation.component;
+      var hasComponent = Array.isArray(components) && components.some(function (component) {
+        var componentCodings = component && component.code && component.code.coding;
+        return Array.isArray(componentCodings) && componentCodings.some(function (coding) {
+          return coding && coding.system === "http://loinc.org" && requestedCodes.indexOf(coding.code) !== -1;
+        });
+      });
+      return hasCode || hasComponent;
+    }
+
+    // This checks the Observation.code coding list for one exact LOINC code.
+    // The student should see the newest result matching the requested code.
+    function observationCode(observation, requestedCode) {
+      var codings = observation && observation.code && observation.code.coding;
+      if (!Array.isArray(codings)) return false;
+      return codings.some(function (coding) {
+        return coding && coding.system === "http://loinc.org" && coding.code === requestedCode;
+      });
     }
 
     // This reads the Observation effectiveDateTime or issued timestamp to sort
