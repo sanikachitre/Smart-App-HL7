@@ -152,10 +152,11 @@
       return client.patient.read().then(function (patient) {
         showPatient(patient);
         document.getElementById("record").hidden = false;
-        document.getElementById("loading").hidden = true;
         return searchObservations(client, patientId).then(function (observations) {
           showResults(observations);
+          document.getElementById("loading").hidden = true;
         }).catch(function (error) {
+          document.getElementById("loading").hidden = true;
           showError(new Error("Your patient identity loaded, but recent results could not be retrieved. " +
             ((error && error.message) || "Please try signing in again.")));
         });
@@ -169,14 +170,27 @@
       var codes = ["8302-2", "85354-9", "8480-6", "8462-4", "2085-9", "13457-7"];
       var query = "Observation?patient=" + encodeURIComponent(patientId) +
         "&code=" + encodeURIComponent(codes.join(",")) + "&_count=100";
-      return client.request(query).then(function (bundle) {
+      return readObservationPages(client, query, []).then(function (resources) {
         var requestedCodes = ["8302-2", "85354-9", "8480-6", "8462-4", "2085-9", "13457-7"];
-        return ((bundle && bundle.entry) || [])
-          .map(function (entry) { return entry && entry.resource; })
-          .filter(function (resource) {
-            return resource && resource.resourceType === "Observation" &&
-              observationHasRequestedCode(resource, requestedCodes);
-          });
+        return resources.filter(function (resource) {
+          return resource && resource.resourceType === "Observation" &&
+            observationHasRequestedCode(resource, requestedCodes);
+        });
+      });
+    }
+
+    // This follows the FHIR Bundle next links until every page of the patient's
+    // Observation search has been read. It reads only Observation Bundle entries;
+    // the student should see the newest matching result even when it is on a later page.
+    function readObservationPages(client, url, collected) {
+      return client.request(url).then(function (bundle) {
+        var entries = (bundle && bundle.entry) || [];
+        entries.forEach(function (entry) {
+          if (entry && entry.resource) collected.push(entry.resource);
+        });
+        var links = (bundle && bundle.link) || [];
+        var next = links.filter(function (link) { return link && link.relation === "next" && link.url; })[0];
+        return next ? readObservationPages(client, next.url, collected) : collected;
       });
     }
 
@@ -215,17 +229,13 @@
 
       var panelSystolic = componentQuantity(bpPanel, "8480-6");
       var panelDiastolic = componentQuantity(bpPanel, "8462-4");
-      if (bpPanel && panelSystolic && panelDiastolic) {
+      var sys = panelSystolic || quantity(systolic);
+      var dia = panelDiastolic || quantity(diastolic);
+      if (sys || dia) {
+        var bpDate = observationDate(bpPanel) || latestDate(systolic, diastolic);
         setResult("blood-pressure",
-          panelSystolic.value + " " + panelSystolic.unit + " / " +
-          panelDiastolic.value + " " + panelDiastolic.unit, observationDate(bpPanel));
-      } else if (systolic || diastolic) {
-        var sys = quantity(systolic);
-        var dia = quantity(diastolic);
-        var bpDate = latestDate(systolic, diastolic);
-        setResult("blood-pressure",
-          (sys ? sys.value + " " + sys.unit : "Not recorded") + " / " +
-          (dia ? dia.value + " " + dia.unit : "Not recorded"), bpDate);
+          (sys ? sys.value + (sys.unit ? " " + sys.unit : "") : "Not recorded") + " / " +
+          (dia ? dia.value + (dia.unit ? " " + dia.unit : "") : "Not recorded"), bpDate);
       } else {
         setResult("blood-pressure", "Not recorded", null);
       }
