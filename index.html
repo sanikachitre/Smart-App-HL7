@@ -120,7 +120,21 @@
         searchResource(client, "Immunization", patientId),
         searchResource(client, "Observation", patientId)
       ]).then(function (rows) {
-        summary = { patient: rows[0], problems: rows[1], allergies: rows[2], medications: rows[3], immunizations: rows[4], results: rows[5] };
+        summary = {
+          patient: rows[0],
+          problems: rows[1].items,
+          allergies: rows[2].items,
+          medications: rows[3].items,
+          immunizations: rows[4].items,
+          results: rows[5].items,
+          loadErrors: {
+            problems: rows[1].error,
+            allergies: rows[2].error,
+            medications: rows[3].error,
+            immunizations: rows[4].error,
+            results: rows[5].error
+          }
+        };
         return summary;
       });
     }
@@ -130,7 +144,11 @@
     // the records returned by the sandbox, or a clear empty state.
     function searchResource(client, type, patientId) {
       var query = type + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
-      return readPages(client, query, []).then(function (items) { return items; });
+      return readPages(client, query, []).then(function (items) {
+        return { items: items, error: null };
+      }).catch(function (error) {
+        return { items: [], error: (error && error.message) || "This section could not be loaded." };
+      });
     }
 
     // This follows FHIR pagination links and collects the resources from each Bundle.
@@ -163,6 +181,23 @@
       fillList("medications", data.medications, medicationLine);
       fillList("immunizations", data.immunizations, immunizationLine);
       fillResults("results", data.results);
+      showSectionError("problems", data.loadErrors.problems);
+      showSectionError("allergies", data.loadErrors.allergies);
+      showSectionError("medications", data.loadErrors.medications);
+      showSectionError("immunizations", data.loadErrors.immunizations);
+      showSectionError("results", data.loadErrors.results);
+    }
+
+    // This shows a section-specific message if one FHIR search fails. Other
+    // patient sections remain visible so one unsupported search does not blank the page.
+    function showSectionError(id, message) {
+      if (!message) return;
+      var node = document.getElementById(id);
+      node.textContent = "";
+      var item = document.createElement(id === "results" ? "p" : "li");
+      item.className = "muted";
+      item.textContent = "Could not load this section. " + message;
+      node.appendChild(item);
     }
 
     // This safely adds one list item per FHIR resource and shows "None recorded"
