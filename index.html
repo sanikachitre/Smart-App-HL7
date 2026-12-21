@@ -58,7 +58,9 @@
     .result-name { display: block; color: #203a5c; font-weight: 700; }
     .result-detail { display: block; margin-top: .2rem; color: #64748b; font-size: .88rem; overflow-wrap: anywhere; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .9rem 0 1rem; }
-    .toolbar label { color: #405674; font-size: .88rem; font-weight: 650; }\n    .results-toolbar select { flex: 1 1 16rem; max-width: 30rem; min-width: 0; padding: .72rem 2.5rem .72rem .85rem; border: 1px solid #cbd6e3; border-radius: .65rem; background: #fff; color: #203a5c; font: inherit; cursor: pointer; }\n    .result-summary { color: #718096; font-size: .82rem; }
+    .toolbar label { color: #405674; font-size: .88rem; font-weight: 650; }
+    .results-toolbar select { flex: 1 1 16rem; max-width: 30rem; min-width: 0; padding: .72rem 2.5rem .72rem .85rem; border: 1px solid #cbd6e3; border-radius: .65rem; background: #fff; color: #203a5c; font: inherit; cursor: pointer; }
+    .result-summary { color: #718096; font-size: .82rem; }
     .toolbar input { flex: 1 1 14rem; min-width: 0; padding: .7rem .85rem; border: 1px solid #cbd6e3; border-radius: .65rem; background: #fff; color: #172b4d; font: inherit; }
     button, textarea { font: inherit; }
     button { padding: .7rem 1.05rem; border: 1px solid #1763a6; border-radius: .65rem; background: #1763a6; color: #fff; font-weight: 650; cursor: pointer; box-shadow: 0 3px 8px rgba(23,99,166,.14); }
@@ -160,7 +162,7 @@
       sessionStorage.clear();
       location.href = "./";
     });
-    document.getElementById("result-filter").addEventListener("input", function (event) {
+    document.getElementById("result-type-filter").addEventListener("change", function (event) {
       renderFilteredResults(event.target.value);
     });
     var displayedResults = [];
@@ -250,7 +252,8 @@
       document.getElementById("medication-count").textContent = data.medications.length;
       document.getElementById("immunization-count").textContent = data.immunizations.length;
       document.getElementById("result-count").textContent = data.results.length;
-      populateResultTypes(displayedResults);\n      renderFilteredResults("all");
+      populateResultTypes(displayedResults);
+      renderFilteredResults("all");
       showSectionError("problems", data.loadErrors.problems);
       showSectionError("allergies", data.loadErrors.allergies);
       showSectionError("medications", data.loadErrors.medications);
