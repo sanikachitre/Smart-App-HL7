@@ -28,6 +28,12 @@
     .result-item:last-child { border-bottom: 0; padding-bottom: 0; }
     .result-name { font-weight: 650; }
     .result-detail { display: block; color: #344563; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .summary-stat { padding: 0.85rem; border: 1px solid #d8e0eb; border-radius: 0.6rem; background: #fff; }
+    .summary-stat strong { display: block; font-size: 1.35rem; }
+    .section-note { margin: 0.35rem 0 0; color: #42526e; font-size: 0.9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.75rem 0; }
+    .toolbar input { flex: 1 1 14rem; min-width: 0; padding: 0.6rem; border: 1px solid #9eabc0; border-radius: 0.35rem; font: inherit; }
     button, textarea { font: inherit; }
     button { padding: 0.55rem 0.9rem; border: 1px solid #0759a5; border-radius: 0.35rem; background: #0759a5; color: white; cursor: pointer; }
     button:disabled { opacity: 0.6; cursor: wait; }
@@ -59,11 +65,24 @@
           <div><dt>Age</dt><dd id="identity-age">Not recorded</dd></div>
         </dl>
       </section>
-      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Problems</h2><ul id="problems"></ul></section>
-      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies</h2><ul id="allergies"></ul></section>
-      <section class="panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><ul id="medications"></ul></section>
+      <div class="summary-grid" aria-label="Record section counts">
+        <div class="summary-stat"><strong id="problem-count">0</strong><span>Problems</span></div>
+        <div class="summary-stat"><strong id="allergy-count">0</strong><span>Allergies</span></div>
+        <div class="summary-stat"><strong id="medication-count">0</strong><span>Medications</span></div>
+        <div class="summary-stat"><strong id="immunization-count">0</strong><span>Immunizations</span></div>
+        <div class="summary-stat"><strong id="result-count">0</strong><span>Results</span></div>
+      </div>
+      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Problems</h2><p class="section-note">Conditions documented for this patient.</p><ul id="problems"></ul></section>
+      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and intolerances</h2><p class="section-note">A missing entry means no record was returned, not proof that no allergy exists.</p><ul id="allergies"></ul></section>
+      <section class="panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests returned by the sandbox. A request does not necessarily mean a medication is currently being taken.</p><ul id="medications"></ul></section>
       <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><ul id="immunizations"></ul></section>
-      <section class="panel" aria-labelledby="results-heading"><h2 id="results-heading">Results</h2><div id="results" class="result-list"></div></section>
+      <section class="panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Results</h2>
+        <p class="section-note">Observation records returned for the signed-in patient, newest first.</p>
+        <div class="toolbar"><label for="result-filter">Filter results</label><input id="result-filter" type="search" placeholder="Search result name or value"></div>
+        <div id="results" class="result-list"></div>
+      </section>
+      <section class="panel" aria-labelledby="switch-heading"><h2 id="switch-heading">Try another sandbox patient</h2><p class="section-note">Sign out and launch again to select another synthetic patient if the sandbox offers a choice. Your app never changes the sandbox patient record.</p><p><a href="./launch.html">Launch patient sign-in again</a></p></section>
       <section class="panel" aria-labelledby="share-heading">
         <h2 id="share-heading">SMART Health Link</h2>
         <p class="muted">Create an encrypted share link for this summary using the public SMART Health Link demo service. The encrypted summary will be hosted by that service. Only create a link if you are comfortable sharing this sandbox record.</p>
@@ -100,6 +119,10 @@
       sessionStorage.clear();
       location.href = "./";
     });
+    document.getElementById("result-filter").addEventListener("input", function (event) {
+      renderFilteredResults(event.target.value);
+    });
+    var displayedResults = [];
     document.getElementById("share").addEventListener("click", function () {
       createHealthLink(summary).catch(function (error) {
         document.getElementById("share-status").textContent = error.message || String(error);
@@ -180,7 +203,13 @@
       fillList("allergies", data.allergies, allergyLine);
       fillList("medications", data.medications, medicationLine);
       fillList("immunizations", data.immunizations, immunizationLine);
-      fillResults("results", data.results);
+      displayedResults = data.results.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); });
+      document.getElementById("problem-count").textContent = data.problems.length;
+      document.getElementById("allergy-count").textContent = data.allergies.length;
+      document.getElementById("medication-count").textContent = data.medications.length;
+      document.getElementById("immunization-count").textContent = data.immunizations.length;
+      document.getElementById("result-count").textContent = data.results.length;
+      renderFilteredResults("");
       showSectionError("problems", data.loadErrors.problems);
       showSectionError("allergies", data.loadErrors.allergies);
       showSectionError("medications", data.loadErrors.medications);
@@ -261,6 +290,17 @@
       var vaccine = codeText(item.vaccineCode) || "Immunization";
       var date = item.occurrenceDateTime || item.occurrenceString;
       return vaccine + (date ? " · " + formatDate(date) : "") + (item.status ? " · " + item.status : "");
+    }
+
+    // This filters the signed-in patient's Observation records by the visible code,
+    // value or date. It never changes the FHIR data and helps the student find results.
+    function renderFilteredResults(searchText) {
+      var term = (searchText || "").toLowerCase().trim();
+      var filtered = displayedResults.filter(function (item) {
+        return !term || [codeText(item.code), observationValue(item), item.effectiveDateTime, item.issued]
+          .join(" ").toLowerCase().indexOf(term) !== -1;
+      });
+      fillResults("results", filtered);
     }
 
     // This lists all patient Observation records with code, value and date.
