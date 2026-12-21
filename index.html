@@ -39,6 +39,9 @@
     li::marker { color: #6c95c1; }
     .muted { color: #718096; }
     .error { padding: .9rem 1rem; border: 1px solid #f2c8ca; border-left: 4px solid #b8323c; border-radius: .65rem; background: #fff7f7; color: #842029; }
+    .record-list { display: grid; gap: .55rem; padding: 0; list-style: none; }
+    .record-list li { margin: 0; padding: .8rem .9rem; border: 1px solid #e6edf5; border-radius: .7rem; background: #fbfdff; }
+    .record-list li::marker { content: ""; }
     .medication-list { display: grid; gap: .7rem; }
     .medication-card { padding: .9rem 1rem; border: 1px solid #e3eaf3; border-radius: .75rem; background: #fbfdff; }
     .medication-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .8rem; }
@@ -110,14 +113,14 @@
         <div class="summary-stat"><strong id="immunization-count">0</strong><span>Vaccinations</span></div>
         <div class="summary-stat"><strong id="result-count">0</strong><span>Test results</span></div>
       </div>
-      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Health conditions</h2><p class="section-note">Health conditions listed in your record.</p><ul id="problems"></ul></section>
-      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and sensitivities</h2><p class="section-note">This section shows allergy information available in your record. If nothing is listed, it does not necessarily mean you have no allergies. Please check with your healthcare team if you are unsure.</p><ul id="allergies"></ul></section>
-      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">This section may include prescriptions or medication orders. It does not confirm which medicines you are currently taking. Check with your healthcare team or pharmacist if you have questions.</p><div id="medications" class="medication-list"></div></section>
-      <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Vaccinations</h2><ul id="immunizations"></ul></section>
+      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Health conditions</h2><p class="section-note">Conditions that have been added to your health record.</p><ul id="problems" class="record-list"></ul></section>
+      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and sensitivities</h2><p class="section-note">Allergy information available in your health record. If nothing is listed, it does not necessarily mean you have no allergies. Check with your healthcare team if you are unsure.</p><ul id="allergies" class="record-list"></ul></section>
+      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">This may include prescriptions or medication orders. It does not confirm which medicines you currently take. If you are unsure, check with your pharmacist or healthcare team before making any changes to your medicines.</p><div id="medications" class="medication-list"></div></section>
+      <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Vaccinations</h2><p class="section-note">Vaccination information available in your health record.</p><ul id="immunizations" class="record-list"></ul></section>
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Test results and measurements</h2>
-        <p class="section-note">Available measurements and test results, with the most recent entries shown first.</p>
-        <div class="toolbar"><label for="result-filter">Find a result</label><input id="result-filter" type="search" placeholder="Search by name or value"></div>
+        <p class="section-note">Measurements and test results available in your health record. The most recent entries appear first.</p>
+        <div class="toolbar"><label for="result-filter">Search your results</label><input id="result-filter" type="search" placeholder="Enter a test or measurement name"></div>
         <div id="results" class="result-list"></div>
       </section>
       
@@ -440,14 +443,14 @@
           return codeText(component.code) + ": " + componentValue(component);
         }).join(" · ");
       }
-      return "Value not recorded";
+      return "A result value was not provided.";
     }
 
     // This reads a component's quantity or coded value for blood pressure and panels.
     function componentValue(component) {
       var q = component.valueQuantity;
       if (q && q.value != null) return q.value + (q.unit ? " " + q.unit : "");
-      return codeText(component.valueCodeableConcept) || component.valueString || "Not recorded";
+      return codeText(component.valueCodeableConcept) || component.valueString || "No value provided";
     }
 
     // This reads the Observation effectiveDateTime or issued value to sort newest first.
