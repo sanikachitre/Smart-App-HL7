@@ -85,7 +85,7 @@
     <h1>My summary</h1>
     <section id="signed-out" aria-labelledby="signed-out-heading">
       <h2 id="signed-out-heading">Sign in to view your record</h2>
-      <p>This app builds a patient summary from the information available in your connected FHIR sandbox.</p>
+      <p>This app brings together health information available in your connected health record.</p>
       <ul><li><a href="./launch.html">Sign in</a></li><li><a href="./health.html">Health check</a></li></ul>
     </section>
     <section id="loading" class="panel" role="status" aria-live="polite" hidden><p>Loading your patient summary…</p></section>
@@ -108,7 +108,7 @@
       </div>
       <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Problems</h2><p class="section-note">Conditions documented for this patient.</p><ul id="problems"></ul></section>
       <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and intolerances</h2><p class="section-note">A missing entry means no record was returned, not proof that no allergy exists.</p><ul id="allergies"></ul></section>
-      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests returned by the sandbox. A request does not necessarily mean a medication is currently being taken.</p><div id="medications" class="medication-list"></div></section>
+      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests are records of prescriptions or medication orders. They do not necessarily mean you are currently taking the medication.</p><div id="medications" class="medication-list"></div></section>
       <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><ul id="immunizations"></ul></section>
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Results</h2>
@@ -116,10 +116,10 @@
         <div class="toolbar"><label for="result-filter">Filter results</label><input id="result-filter" type="search" placeholder="Search result name or value"></div>
         <div id="results" class="result-list"></div>
       </section>
-      <section class="panel" aria-labelledby="switch-heading"><h2 id="switch-heading">Try another sandbox patient</h2><p class="section-note">Sign out and launch again to select another synthetic patient if the sandbox offers a choice. Your app never changes the sandbox patient record.</p><p><a href="./launch.html">Launch patient sign-in again</a></p></section>
+      
       <section class="panel" aria-labelledby="share-heading">
         <h2 id="share-heading">SMART Health Link</h2>
-        <p class="muted">Create an encrypted share link for this summary using the public SMART Health Link demo service. The encrypted summary will be hosted by that service. Only create a link if you are comfortable sharing this sandbox record.</p>
+        <p class="muted">Create an encrypted link to share a copy of this health summary. The encrypted summary will be stored by the link service. Only create a link if you are comfortable sharing this information.</p>
         <p><button id="share" type="button">Create health link</button></p>
         <p id="share-status" class="muted" role="status" aria-live="polite"></p>
         <label for="share-link">Share link</label>
