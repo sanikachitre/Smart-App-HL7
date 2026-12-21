@@ -388,12 +388,39 @@
     }
 
     // This builds a patient-friendly menu of result types in the patient's record.
+    function observationDisplayName(item) {
+      var original = codeText(item.code);
+      var coding = item.code && item.code.coding ? item.code.coding : [];
+      var codes = coding.map(function (entry) { return entry.code || ""; });
+      var normalized = original.toLowerCase();
+
+      if (codes.indexOf("85354-9") !== -1 || /blood pressure panel/.test(normalized)) return "Blood pressure";
+      if (codes.indexOf("8302-2") !== -1 || /body height|height/.test(normalized)) return "Height";
+      if (codes.indexOf("29463-7") !== -1 || /body weight|weight/.test(normalized)) return "Weight";
+      if (codes.indexOf("39156-5") !== -1 || /body mass index|\\bbmi\\b/.test(normalized)) return "Body mass index (BMI)";
+      if (codes.indexOf("33914-3") !== -1 || /estimated glomerular filtration rate|\\begfr\\b/.test(normalized)) return "Kidney function (eGFR)";
+      if (codes.indexOf("788-0") !== -1 || /erythrocyte distribution width/.test(normalized)) return "Red blood cell size variation (RDW)";
+      if (codes.indexOf("789-8") !== -1 || /erythrocytes.*blood/.test(normalized)) return "Red blood cell count";
+      if (codes.indexOf("4544-3") !== -1 || /hematocrit/.test(normalized)) return "Hematocrit";
+      if (codes.indexOf("718-7") !== -1 || /hemoglobin/.test(normalized)) return "Hemoglobin";
+      if (codes.indexOf("6690-2") !== -1 || /leukocytes.*blood/.test(normalized)) return "White blood cell count";
+      if (codes.indexOf("785-6") !== -1 || /mch/.test(normalized)) return "Mean corpuscular hemoglobin (MCH)";
+      if (codes.indexOf("786-4") !== -1 || /mchc/.test(normalized)) return "Mean corpuscular hemoglobin concentration (MCHC)";
+      if (codes.indexOf("787-2") !== -1 || /mcv/.test(normalized)) return "Mean corpuscular volume (MCV)";
+      if (codes.indexOf("777-3") !== -1 || /platelets.*blood/.test(normalized)) return "Platelet count";
+      if (codes.indexOf("32623-1") !== -1 || /platelet mean volume/.test(normalized)) return "Mean platelet volume (MPV)";
+      if (/platelet distribution width/.test(normalized)) return "Platelet size variation";
+      if (/pain severity/.test(normalized)) return "Pain level";
+      if (/tobacco smoking status/.test(normalized)) return "Smoking status";
+      return original || "Other results";
+    }
+
     function populateResultTypes(items) {
       var select = document.getElementById("result-type-filter");
       var counts = {};
       var labels = {};
       items.forEach(function (item) {
-        var label = codeText(item.code) || "Other results";
+        var label = observationDisplayName(item);
         var key = label.toLowerCase();
         labels[key] = label;
         counts[key] = (counts[key] || 0) + 1;
@@ -411,7 +438,7 @@
     // This filters the displayed results by the selected test or measurement.
     function renderFilteredResults(selectedType) {
       var filtered = selectedType === "all" ? displayedResults : displayedResults.filter(function (item) {
-        return (codeText(item.code) || "Other results").toLowerCase() === selectedType;
+        return observationDisplayName(item).toLowerCase() === selectedType;
       });
       fillResults("results", filtered);
       var summary = document.getElementById("result-summary");
@@ -436,7 +463,14 @@
         wrapper.className = "result-item";
         var name = document.createElement("span");
         name.className = "result-name";
-        name.textContent = codeText(item.code) || "Result";
+        name.textContent = observationDisplayName(item);
+        var originalName = codeText(item.code);
+        if (originalName && originalName.toLowerCase() !== name.textContent.toLowerCase()) {
+          var sourceName = document.createElement("span");
+          sourceName.className = "result-source-name";
+          sourceName.textContent = "Clinical label: " + originalName;
+          wrapper.appendChild(sourceName);
+        }
         var detail = document.createElement("span");
         detail.className = "result-detail";
         detail.textContent = observationValue(item);
