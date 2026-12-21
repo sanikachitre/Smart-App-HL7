@@ -115,9 +115,9 @@
       <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">This section may include prescriptions or medication orders. It does not confirm which medicines you are currently taking. Check with your healthcare team or pharmacist if you have questions.</p><div id="medications" class="medication-list"></div></section>
       <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Vaccinations</h2><ul id="immunizations"></ul></section>
       <section class="panel" aria-labelledby="results-heading">
-        <h2 id="results-heading">Results</h2>
-        <p class="section-note">Observation records returned for the signed-in patient, newest first.</p>
-        <div class="toolbar"><label for="result-filter">Filter results</label><input id="result-filter" type="search" placeholder="Search result name or value"></div>
+        <h2 id="results-heading">Test results and measurements</h2>
+        <p class="section-note">Available measurements and test results, with the most recent entries shown first.</p>
+        <div class="toolbar"><label for="result-filter">Find a result</label><input id="result-filter" type="search" placeholder="Search by name or value"></div>
         <div id="results" class="result-list"></div>
       </section>
       
@@ -353,7 +353,7 @@
 
     // This translates clinical status values into plain language for patients.
     function medicationStatus(status) {
-      var labels = { active: "On record", completed: "Completed", stopped: "Stopped", cancelled: "Cancelled", entered-in-error: "Corrected record", draft: "Not finalized", unknown: "Status not known", on-hold: "On hold" };
+      var labels = { active: "On record", completed: "Completed", stopped: "Stopped", cancelled: "Cancelled", "entered-in-error": "Corrected record", draft: "Not finalized", unknown: "Status not known", "on-hold": "On hold" };
       return labels[status] || friendlyStatus(status);
     }
 
@@ -362,7 +362,7 @@
     }
 
     function criticalityLabel(value) {
-      var labels = { low: "Lower reported risk", high: "Higher reported risk", unable-to-assess: "Risk not assessed" };
+      var labels = { low: "Lower reported risk", high: "Higher reported risk", "unable-to-assess": "Risk not assessed" };
       return labels[value] || friendlyStatus(value);
     }
 
