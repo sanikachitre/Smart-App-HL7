@@ -181,11 +181,13 @@ No patient password, client secret, or fixed access token is intentionally store
 
 ## Requirement 6: Patient-facing “Kill the Clipboard” feature
 
-**Status: Experimental / not yet verified end to end.**
+**Status: Demonstrated with synthetic sandbox data; prototype / demonstration workflow.**
 
-The app includes a prototype sharing action that assembles a FHIR document-style summary from the resources already displayed, encrypts the document in the browser, and attempts to host it through a public SMART Health Link demonstration service. If the service accepts the upload, the page is designed to display a link and QR code.
+The app includes a patient-facing sharing action that assembles a FHIR document-style summary from the resources displayed in the dashboard, encrypts the document in the browser, and sends it to a public third-party SMART Health Link demonstration service. When the service accepts the upload, the app displays a share link and QR code.
 
-The intended benefit is to let a patient share a summary rather than manually re-entering the same information. However, the current third-party service and recipient-viewer workflow have not been independently verified end to end. Do not claim this optional requirement is fully demonstrated until the link can be created successfully and opened by a recipient in the recording. Only synthetic sandbox data should be used. If the workflow cannot be demonstrated reliably, explain its current prototype status honestly.
+The workflow has been tested manually: the generated link opened in the recipient viewer and displayed an International Patient Summary, and the QR code was scanned successfully. The intended benefit is to let a patient share an existing summary instead of manually re-entering the same information.
+
+This is a demonstration integration, not a claim that the app or sharing service is certified or production-ready. The recipient link should be treated as sensitive because anyone who obtains it may be able to view the shared information. Use synthetic sandbox data only, share links privately, and explain that the workflow depends on third-party demonstration services.
 
 ## Deployment
 
@@ -202,6 +204,6 @@ The credential instructions require a screen-and-microphone recording, ideally 6
 3. The actual SMART configuration in launch.html and index.html: launch type, iss, client ID, scopes, redirect URI, FHIR.oauth2.authorize(), and FHIR.oauth2.ready().
 4. How missing or unavailable information is presented and the limitations of the summary.
 5. Synthetic data use, token/secret handling, and app limitations.
-6. If the sharing workflow works during testing, demonstrate it and show what a recipient can open. Otherwise describe it as experimental and do not claim it is complete.
+6. Demonstrate the tested sharing workflow: generate the link and QR code, then show the recipient viewer displaying the International Patient Summary. Explain that it is a third-party demonstration integration using synthetic data, not a production-certified service.
 
 The repository and application links are only two parts of the credential submission. The final submission also requires an accessible YouTube demonstration link and the official submission form. Check the cohort instructions for the current form and deadline.
