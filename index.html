@@ -58,7 +58,7 @@
     .result-name { display: block; color: #203a5c; font-weight: 700; }
     .result-detail { display: block; margin-top: .2rem; color: #64748b; font-size: .88rem; overflow-wrap: anywhere; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .9rem 0 1rem; }
-    .toolbar label { color: #405674; font-size: .88rem; font-weight: 650; }
+    .toolbar label { color: #405674; font-size: .88rem; font-weight: 650; }\n    .results-toolbar select { flex: 1 1 16rem; max-width: 30rem; min-width: 0; padding: .72rem 2.5rem .72rem .85rem; border: 1px solid #cbd6e3; border-radius: .65rem; background: #fff; color: #203a5c; font: inherit; cursor: pointer; }\n    .result-summary { color: #718096; font-size: .82rem; }
     .toolbar input { flex: 1 1 14rem; min-width: 0; padding: .7rem .85rem; border: 1px solid #cbd6e3; border-radius: .65rem; background: #fff; color: #172b4d; font: inherit; }
     button, textarea { font: inherit; }
     button { padding: .7rem 1.05rem; border: 1px solid #1763a6; border-radius: .65rem; background: #1763a6; color: #fff; font-weight: 650; cursor: pointer; box-shadow: 0 3px 8px rgba(23,99,166,.14); }
@@ -120,7 +120,7 @@
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Test results and measurements</h2>
         <p class="section-note">Measurements and test results available in your health record. The most recent entries appear first.</p>
-        <div class="toolbar"><label for="result-filter">Search your results</label><input id="result-filter" type="search" placeholder="Enter a test or measurement name"></div>
+        <div class="toolbar results-toolbar"><label for="result-type-filter">Choose a result</label><select id="result-type-filter" aria-label="Choose a test result or measurement"><option value="all">All results</option></select><span id="result-summary" class="result-summary" aria-live="polite"></span></div>
         <div id="results" class="result-list"></div>
       </section>
       
@@ -250,7 +250,7 @@
       document.getElementById("medication-count").textContent = data.medications.length;
       document.getElementById("immunization-count").textContent = data.immunizations.length;
       document.getElementById("result-count").textContent = data.results.length;
-      renderFilteredResults("");
+      populateResultTypes(displayedResults);\n      renderFilteredResults("all");
       showSectionError("problems", data.loadErrors.problems);
       showSectionError("allergies", data.loadErrors.allergies);
       showSectionError("medications", data.loadErrors.medications);
@@ -384,15 +384,35 @@
       return vaccine + (date ? " · " + formatDate(date) : "") + (item.status ? " · " + friendlyStatus(item.status) : "");
     }
 
-    // This filters the signed-in patient's Observation records by the visible code,
-    // value or date. It never changes the FHIR data and helps the student find results.
-    function renderFilteredResults(searchText) {
-      var term = (searchText || "").toLowerCase().trim();
-      var filtered = displayedResults.filter(function (item) {
-        return !term || [codeText(item.code), observationValue(item), item.effectiveDateTime, item.issued]
-          .join(" ").toLowerCase().indexOf(term) !== -1;
+    // This builds a patient-friendly menu of result types in the patient's record.
+    function populateResultTypes(items) {
+      var select = document.getElementById("result-type-filter");
+      var counts = {};
+      var labels = {};
+      items.forEach(function (item) {
+        var label = codeText(item.code) || "Other results";
+        var key = label.toLowerCase();
+        labels[key] = label;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      Object.keys(counts).sort(function (a, b) {
+        return labels[a].localeCompare(labels[b]);
+      }).forEach(function (key) {
+        var option = document.createElement("option");
+        option.value = key;
+        option.textContent = labels[key] + " (" + counts[key] + ")";
+        select.appendChild(option);
+      });
+    }
+
+    // This filters the displayed results by the selected test or measurement.
+    function renderFilteredResults(selectedType) {
+      var filtered = selectedType === "all" ? displayedResults : displayedResults.filter(function (item) {
+        return (codeText(item.code) || "Other results").toLowerCase() === selectedType;
       });
       fillResults("results", filtered);
+      var summary = document.getElementById("result-summary");
+      summary.textContent = filtered.length + (filtered.length === 1 ? " result shown" : " results shown");
     }
 
     // This lists all patient Observation records with code, value and date.
