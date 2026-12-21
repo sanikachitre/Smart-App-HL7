@@ -39,6 +39,13 @@
     li::marker { color: #6c95c1; }
     .muted { color: #718096; }
     .error { padding: .9rem 1rem; border: 1px solid #f2c8ca; border-left: 4px solid #b8323c; border-radius: .65rem; background: #fff7f7; color: #842029; }
+    .medication-list { display: grid; gap: .7rem; }
+    .medication-card { padding: .9rem 1rem; border: 1px solid #e3eaf3; border-radius: .75rem; background: #fbfdff; }
+    .medication-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .8rem; }
+    .medication-name { color: #203a5c; font-weight: 700; overflow-wrap: anywhere; }
+    .medication-status { display: inline-flex; align-items: center; padding: .18rem .55rem; border: 1px solid #d8e4f1; border-radius: 999px; background: #edf4fb; color: #426487; font-size: .72rem; font-weight: 700; text-transform: capitalize; }
+    .medication-detail { margin-top: .4rem; color: #64748b; font-size: .87rem; overflow-wrap: anywhere; }
+    .medication-empty { margin: .2rem 0; color: #718096; }
     .result-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
     .result-item { min-width: 0; padding: 1rem; border: 1px solid #e3eaf3; border-radius: .75rem; background: #fbfdff; }
     .result-name { display: block; color: #203a5c; font-weight: 700; }
@@ -101,7 +108,7 @@
       </div>
       <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Problems</h2><p class="section-note">Conditions documented for this patient.</p><ul id="problems"></ul></section>
       <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and intolerances</h2><p class="section-note">A missing entry means no record was returned, not proof that no allergy exists.</p><ul id="allergies"></ul></section>
-      <section class="panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests returned by the sandbox. A request does not necessarily mean a medication is currently being taken.</p><ul id="medications"></ul></section>
+      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests returned by the sandbox. A request does not necessarily mean a medication is currently being taken.</p><div id="medications" class="medication-list"></div></section>
       <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><ul id="immunizations"></ul></section>
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Results</h2>
@@ -228,7 +235,7 @@
       document.getElementById("identity-age").textContent = formatAge(patient.birthDate);
       fillList("problems", data.problems, problemLine);
       fillList("allergies", data.allergies, allergyLine);
-      fillList("medications", data.medications, medicationLine);
+      fillMedicationCards("medications", data.medications);
       fillList("immunizations", data.immunizations, immunizationLine);
       displayedResults = data.results.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); });
       document.getElementById("problem-count").textContent = data.problems.length;
@@ -292,16 +299,52 @@
       return text + (status ? " · " + status : "") + (criticality ? " · " + criticality + " criticality" : "");
     }
 
-    // This reads MedicationRequest medication, status, dosage instructions and date.
-    // The student should see the medication name and instructions when present.
-    function medicationLine(item) {
-      var name = codeText(item.medicationCodeableConcept) ||
-        (item.medicationReference && item.medicationReference.display) || "Medication";
-      var dosage = (item.dosageInstruction || []).map(function (d) {
-        return d.text || dosageText(d.doseAndRate && d.doseAndRate[0]);
-      }).filter(Boolean).join("; ");
-      var date = item.authoredOn ? formatDate(item.authoredOn) : "";
-      return name + (item.status ? " · " + item.status : "") + (dosage ? " · " + dosage : "") + (date ? " · " + date : "");
+    // This presents each MedicationRequest as a compact card with its name,
+    // request status, dosage instructions and authored date separated for readability.
+    function fillMedicationCards(id, items) {
+      var container = document.getElementById(id);
+      container.textContent = "";
+      if (!items.length) {
+        var empty = document.createElement("p");
+        empty.className = "medication-empty";
+        empty.textContent = "No medication requests were returned.";
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var card = document.createElement("article");
+        card.className = "medication-card";
+        var top = document.createElement("div");
+        top.className = "medication-card-top";
+        var name = document.createElement("span");
+        name.className = "medication-name";
+        name.textContent = codeText(item.medicationCodeableConcept) ||
+          (item.medicationReference && item.medicationReference.display) || "Medication";
+        top.appendChild(name);
+        if (item.status) {
+          var status = document.createElement("span");
+          status.className = "medication-status";
+          status.textContent = item.status.replace(/-/g, " ");
+          top.appendChild(status);
+        }
+        card.appendChild(top);
+        var dosage = (item.dosageInstruction || []).map(function (d) {
+          return d.text || dosageText(d.doseAndRate && d.doseAndRate[0]);
+        }).filter(Boolean).join("; ");
+        if (dosage) {
+          var dosageNode = document.createElement("p");
+          dosageNode.className = "medication-detail";
+          dosageNode.textContent = "Instructions: " + dosage;
+          card.appendChild(dosageNode);
+        }
+        if (item.authoredOn) {
+          var dateNode = document.createElement("p");
+          dateNode.className = "medication-detail";
+          dateNode.textContent = "Requested: " + formatDate(item.authoredOn);
+          card.appendChild(dateNode);
+        }
+        container.appendChild(card);
+      });
     }
 
     // This extracts a readable dose from MedicationRequest.doseAndRate when no text exists.
