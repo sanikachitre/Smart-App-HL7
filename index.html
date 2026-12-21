@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f9fc">
-  <title>My summary | SMART Patient App</title>
+  <title>My Health Summary</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -13,8 +13,8 @@
     body { margin: 0; min-height: 100vh; padding: 2.5rem 1.25rem 4rem; line-height: 1.6; background: radial-gradient(ellipse at 10% 0%, rgba(211,229,255,.65), transparent 34rem), #f3f6fb; font-size: .97rem; }
     main { width: 100%; max-width: 70rem; margin: 0 auto; }
     main > h1 { margin: 0; color: #142b4a; font-size: clamp(2rem,5vw,2.8rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 760; }
-    main > h1::before { content: "YOUR HEALTH, IN ONE PLACE"; display: block; margin-bottom: .75rem; color: #4775a9; font-size: .72rem; line-height: 1.2; letter-spacing: .16em; font-weight: 800; }
-    main > h1::after { content: "A clear view of the information in your connected patient record."; display: block; margin-top: .65rem; color: #64748b; font-size: .98rem; line-height: 1.5; letter-spacing: 0; font-weight: 450; }
+    main > h1::before { content: "YOUR PERSONAL HEALTH SUMMARY"; display: block; margin-bottom: .75rem; color: #4775a9; font-size: .72rem; line-height: 1.2; letter-spacing: .16em; font-weight: 800; }
+    main > h1::after { content: "Your health information, brought together in one easy-to-read place."; display: block; margin-top: .65rem; color: #64748b; font-size: .98rem; line-height: 1.5; letter-spacing: 0; font-weight: 450; }
     h2 { margin: 0 0 .8rem; color: #1b3556; font-size: 1.12rem; letter-spacing: -.015em; }
     section { margin: 0; }
     #signed-out { margin-top: 2rem; padding: 2rem; border: 1px solid #dce5f0; border-radius: 1.25rem; background: rgba(255,255,255,.92); box-shadow: 0 12px 35px rgba(27,53,86,.06); }
@@ -46,6 +46,10 @@
     .medication-status { display: inline-flex; align-items: center; padding: .18rem .55rem; border: 1px solid #d8e4f1; border-radius: 999px; background: #edf4fb; color: #426487; font-size: .72rem; font-weight: 700; text-transform: capitalize; }
     .medication-detail { margin-top: .4rem; color: #64748b; font-size: .87rem; overflow-wrap: anywhere; }
     .medication-empty { margin: .2rem 0; color: #718096; }
+    .sign-out { margin: .25rem 0 0; padding: .4rem 0; text-align: right; }
+    .record-intro { margin: 0; color: #64748b; font-size: .9rem; }
+    .status-message { margin: .35rem 0 0; color: #64748b; font-size: .88rem; }
+    .share-disclaimer { margin-top: .8rem; padding: .8rem 1rem; border-radius: .65rem; background: #f3f7fc; color: #53677f; font-size: .86rem; }
     .result-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
     .result-item { min-width: 0; padding: 1rem; border: 1px solid #e3eaf3; border-radius: .75rem; background: #fbfdff; }
     .result-name { display: block; color: #203a5c; font-weight: 700; }
@@ -82,16 +86,16 @@
 </head>
 <body>
   <main>
-    <h1>My summary</h1>
+    <h1>My health summary</h1>
     <section id="signed-out" aria-labelledby="signed-out-heading">
-      <h2 id="signed-out-heading">Sign in to view your record</h2>
-      <p>This app brings together health information available in your connected health record.</p>
-      <ul><li><a href="./launch.html">Sign in</a></li><li><a href="./health.html">Health check</a></li></ul>
+      <h2 id="signed-out-heading">Welcome to your health summary</h2>
+      <p>Sign in to view the health information that has been made available to you.</p>
+      <ul><li><a href="./launch.html">Continue to sign in</a></li></ul>
     </section>
-    <section id="loading" class="panel" role="status" aria-live="polite" hidden><p>Loading your patient summary…</p></section>
+    <section id="loading" class="panel" role="status" aria-live="polite" hidden><p>Preparing your health summary…</p></section>
     <section id="record" hidden>
       <section class="panel" aria-labelledby="patient-heading">
-        <h2 id="patient-heading">Patient</h2>
+        <h2 id="patient-heading">Your details</h2><p class="record-intro">Personal information associated with this health record.</p>
         <dl class="identity-grid">
           <div><dt>Name</dt><dd id="identity-name">Not recorded</dd></div>
           <div><dt>Gender</dt><dd id="identity-gender">Not recorded</dd></div>
@@ -100,16 +104,16 @@
         </dl>
       </section>
       <div class="summary-grid" aria-label="Record section counts">
-        <div class="summary-stat"><strong id="problem-count">0</strong><span>Problems</span></div>
+        <div class="summary-stat"><strong id="problem-count">0</strong><span>Health conditions</span></div>
         <div class="summary-stat"><strong id="allergy-count">0</strong><span>Allergies</span></div>
         <div class="summary-stat"><strong id="medication-count">0</strong><span>Medications</span></div>
         <div class="summary-stat"><strong id="immunization-count">0</strong><span>Immunizations</span></div>
-        <div class="summary-stat"><strong id="result-count">0</strong><span>Results</span></div>
+        <div class="summary-stat"><strong id="result-count">0</strong><span>Test results</span></div>
       </div>
-      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Problems</h2><p class="section-note">Conditions documented for this patient.</p><ul id="problems"></ul></section>
-      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and intolerances</h2><p class="section-note">A missing entry means no record was returned, not proof that no allergy exists.</p><ul id="allergies"></ul></section>
-      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">Medication requests are records of prescriptions or medication orders. They do not necessarily mean you are currently taking the medication.</p><div id="medications" class="medication-list"></div></section>
-      <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Immunizations</h2><ul id="immunizations"></ul></section>
+      <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Health conditions</h2><p class="section-note">Health conditions listed in your record.</p><ul id="problems"></ul></section>
+      <section class="panel" aria-labelledby="allergies-heading"><h2 id="allergies-heading">Allergies and sensitivities</h2><p class="section-note">This section shows allergy information available in your record. If nothing is listed, it does not necessarily mean you have no allergies. Please check with your healthcare team if you are unsure.</p><ul id="allergies"></ul></section>
+      <section class="panel medication-panel" aria-labelledby="medications-heading"><h2 id="medications-heading">Medications</h2><p class="section-note">This section may include prescriptions or medication orders. It does not confirm which medicines you are currently taking. Check with your healthcare team or pharmacist if you have questions.</p><div id="medications" class="medication-list"></div></section>
+      <section class="panel" aria-labelledby="immunizations-heading"><h2 id="immunizations-heading">Vaccinations</h2><ul id="immunizations"></ul></section>
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Results</h2>
         <p class="section-note">Observation records returned for the signed-in patient, newest first.</p>
@@ -118,15 +122,15 @@
       </section>
       
       <section class="panel" aria-labelledby="share-heading">
-        <h2 id="share-heading">SMART Health Link</h2>
-        <p class="muted">Create an encrypted link to share a copy of this health summary. The encrypted summary will be stored by the link service. Only create a link if you are comfortable sharing this information.</p>
-        <p><button id="share" type="button">Create health link</button></p>
+        <h2 id="share-heading">Share your health summary</h2>
+        <p class="muted">You can create a secure, encrypted link to share a copy of this summary. Anyone with the link may be able to view the information, so only share it with someone you trust.</p><p class="share-disclaimer">This summary may not contain every detail of your health record. It is not a substitute for medical advice or your full medical record.</p>
+        <p><button id="share" type="button">Create secure share link</button></p>
         <p id="share-status" class="muted" role="status" aria-live="polite"></p>
-        <label for="share-link">Share link</label>
+        <label for="share-link">Your share link</label>
         <textarea id="share-link" hidden readonly></textarea>
         <div id="qr" hidden aria-label="QR code for the SMART Health Link"></div>
       </section>
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <p class="sign-out"><a href="./" id="sign-out">Sign out</a></p>
     </section>
     <p id="error" class="error" role="alert" hidden></p>
   </main>
@@ -259,7 +263,7 @@
       node.textContent = "";
       var item = document.createElement(id === "results" ? "p" : "li");
       item.className = "muted";
-      item.textContent = "Could not load this section. " + message;
+      item.textContent = "This information is temporarily unavailable. Please try again later.";
       node.appendChild(item);
     }
 
@@ -270,7 +274,7 @@
       list.textContent = "";
       if (!items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "None recorded";
+        empty.textContent = "No information is available in this section.";
         list.appendChild(empty);
         return;
       }
@@ -287,7 +291,7 @@
       var text = codeText(item.code) || "Problem";
       var status = codeText(item.clinicalStatus);
       var date = item.onsetDateTime || item.recordedDate;
-      return text + (status ? " · " + status : "") + (date ? " · " + formatDate(date) : "");
+      return text + (status ? " · " + friendlyStatus(status) : "") + (date ? " · " + formatDate(date) : "");
     }
 
     // This reads AllergyIntolerance.code, clinicalStatus and criticality.
@@ -296,7 +300,7 @@
       var text = codeText(item.code) || "Allergy or intolerance";
       var status = codeText(item.clinicalStatus);
       var criticality = item.criticality;
-      return text + (status ? " · " + status : "") + (criticality ? " · " + criticality + " criticality" : "");
+      return text + (status ? " · " + friendlyStatus(status) : "") + (criticality ? " · " + criticalityLabel(criticality) : "");
     }
 
     // This presents each MedicationRequest as a compact card with its name,
@@ -307,7 +311,7 @@
       if (!items.length) {
         var empty = document.createElement("p");
         empty.className = "medication-empty";
-        empty.textContent = "No medication requests were returned.";
+        empty.textContent = "No medication information is available in this section.";
         container.appendChild(empty);
         return;
       }
@@ -324,7 +328,7 @@
         if (item.status) {
           var status = document.createElement("span");
           status.className = "medication-status";
-          status.textContent = item.status.replace(/-/g, " ");
+          status.textContent = medicationStatus(item.status);
           top.appendChild(status);
         }
         card.appendChild(top);
@@ -347,6 +351,21 @@
       });
     }
 
+    // This translates clinical status values into plain language for patients.
+    function medicationStatus(status) {
+      var labels = { active: "On record", completed: "Completed", stopped: "Stopped", cancelled: "Cancelled", entered-in-error: "Corrected record", draft: "Not finalized", unknown: "Status not known", on-hold: "On hold" };
+      return labels[status] || friendlyStatus(status);
+    }
+
+    function friendlyStatus(status) {
+      return String(status || "").replace(/-/g, " ").replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); });
+    }
+
+    function criticalityLabel(value) {
+      var labels = { low: "Lower reported risk", high: "Higher reported risk", unable-to-assess: "Risk not assessed" };
+      return labels[value] || friendlyStatus(value);
+    }
+
     // This extracts a readable dose from MedicationRequest.doseAndRate when no text exists.
     // The student should see the quantity and unit rather than an empty dosage label.
     function dosageText(dose) {
@@ -359,7 +378,7 @@
     function immunizationLine(item) {
       var vaccine = codeText(item.vaccineCode) || "Immunization";
       var date = item.occurrenceDateTime || item.occurrenceString;
-      return vaccine + (date ? " · " + formatDate(date) : "") + (item.status ? " · " + item.status : "");
+      return vaccine + (date ? " · " + formatDate(date) : "") + (item.status ? " · " + friendlyStatus(item.status) : "");
     }
 
     // This filters the signed-in patient's Observation records by the visible code,
@@ -381,7 +400,7 @@
       if (!items.length) {
         var empty = document.createElement("p");
         empty.className = "muted";
-        empty.textContent = "No results recorded.";
+        empty.textContent = "No matching results are available.";
         list.appendChild(empty);
         return;
       }
@@ -401,7 +420,7 @@
         if (date) {
           var dateNode = document.createElement("span");
           dateNode.className = "result-detail";
-          dateNode.textContent = "Date: " + formatDate(date);
+          dateNode.textContent = "Recorded: " + formatDate(date);
           wrapper.appendChild(dateNode);
         }
         list.appendChild(wrapper);
@@ -469,7 +488,7 @@
       var today = new Date();
       var age = today.getFullYear() - birth.getFullYear();
       if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
-      return age + " years";
+      return age + (age === 1 ? " year old" : " years old");
     }
 
     // This creates an encrypted International Patient Summary file and uploads it
@@ -581,7 +600,7 @@
     function showError(error) {
       var node = document.getElementById("error");
       node.hidden = false;
-      node.textContent = (error && error.message) || String(error);
+      node.textContent = "We could not open your health summary. Please return to the sign-in page and try again. If the problem continues, contact the person who provided this app.";
     }
   </script>
 </body>
