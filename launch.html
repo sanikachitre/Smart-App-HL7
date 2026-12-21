@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <title>Secure sign-in | My Health Summary</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
+    <h1>Connecting securely…</h1>
+    <p>Please complete the secure sign-in process. You will return to your health summary automatically.</p>
     <p id="error"></p>
   </main>
   <script>
@@ -41,8 +41,8 @@
       redirectUri: new URL("index.html", window.location.href).toString(),
       iss: sandboxIss
     }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+      document.querySelector("h1").textContent = "Sign-in could not be started";
+      document.getElementById("error").textContent = "Please try again. If the problem continues, contact the person who provided this app.";
     });
   </script>
 </body>
