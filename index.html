@@ -247,10 +247,10 @@
       fillMedicationCards("medications", data.medications);
       fillList("immunizations", data.immunizations, immunizationLine);
       displayedResults = data.results.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); });
-      document.getElementById("problem-count").textContent = data.problems.length;
-      document.getElementById("allergy-count").textContent = data.allergies.length;
-      document.getElementById("medication-count").textContent = data.medications.length;
-      document.getElementById("immunization-count").textContent = data.immunizations.length;
+      document.getElementById("problem-count").textContent = data.loadErrors.problems ? "—" : data.problems.length;
+      document.getElementById("allergy-count").textContent = data.loadErrors.allergies ? "—" : data.allergies.length;
+      document.getElementById("medication-count").textContent = data.loadErrors.medications ? "—" : data.medications.length;
+      document.getElementById("immunization-count").textContent = data.loadErrors.immunizations ? "—" : data.immunizations.length;
       document.getElementById("result-count").textContent = data.loadErrors.results ? "—" : data.results.length;
       populateResultTypes(displayedResults);
       renderFilteredResults("all");
@@ -426,7 +426,7 @@
       if (!items.length) {
         var empty = document.createElement("p");
         empty.className = "muted";
-        empty.textContent = "No matching results are available.";
+        empty.textContent = "No test results or measurements are available in this section.";
         list.appendChild(empty);
         return;
       }
