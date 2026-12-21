@@ -128,7 +128,7 @@
       
       <section class="panel" aria-labelledby="share-heading">
         <h2 id="share-heading">Share your health summary</h2>
-        <p class="muted">You can create a secure, encrypted link to share a copy of this summary. Anyone with the link may be able to view the information, so only share it with someone you trust.</p><p class="share-disclaimer">This summary may not contain every detail of your health record. It is not a substitute for medical advice or your full medical record.</p>
+        <p class="muted">You can create a secure, encrypted link to share a copy of this summary. Anyone with the link may be able to view the information, so only share it with someone you trust.</p><p class="share-disclaimer">This demonstration uses synthetic patient information, not real medical records. The summary may be incomplete and is not a substitute for medical advice or your full health record. Do not use this app to make healthcare decisions.</p>
         <p><button id="share" type="button">Create secure share link</button></p>
         <p id="share-status" class="muted" role="status" aria-live="polite"></p>
         <label for="share-link">Your share link</label>
@@ -168,7 +168,7 @@
     var displayedResults = [];
     document.getElementById("share").addEventListener("click", function () {
       createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
+        document.getElementById("share-status").textContent = "We could not create a share link right now. Your information has not been shared. Please try again later.";
         document.getElementById("share").disabled = false;
       });
     });
@@ -251,7 +251,7 @@
       document.getElementById("allergy-count").textContent = data.allergies.length;
       document.getElementById("medication-count").textContent = data.medications.length;
       document.getElementById("immunization-count").textContent = data.immunizations.length;
-      document.getElementById("result-count").textContent = data.results.length;
+      document.getElementById("result-count").textContent = data.loadErrors.results ? "—" : data.results.length;
       populateResultTypes(displayedResults);
       renderFilteredResults("all");
       showSectionError("problems", data.loadErrors.problems);
