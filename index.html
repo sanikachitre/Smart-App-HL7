@@ -107,7 +107,7 @@
         <div class="summary-stat"><strong id="problem-count">0</strong><span>Health conditions</span></div>
         <div class="summary-stat"><strong id="allergy-count">0</strong><span>Allergies</span></div>
         <div class="summary-stat"><strong id="medication-count">0</strong><span>Medications</span></div>
-        <div class="summary-stat"><strong id="immunization-count">0</strong><span>Immunizations</span></div>
+        <div class="summary-stat"><strong id="immunization-count">0</strong><span>Vaccinations</span></div>
         <div class="summary-stat"><strong id="result-count">0</strong><span>Test results</span></div>
       </div>
       <section class="panel" aria-labelledby="problems-heading"><h2 id="problems-heading">Health conditions</h2><p class="section-note">Health conditions listed in your record.</p><ul id="problems"></ul></section>
@@ -128,7 +128,7 @@
         <p id="share-status" class="muted" role="status" aria-live="polite"></p>
         <label for="share-link">Your share link</label>
         <textarea id="share-link" hidden readonly></textarea>
-        <div id="qr" hidden aria-label="QR code for the SMART Health Link"></div>
+        <div id="qr" hidden aria-label="QR code for your secure share link"></div>
       </section>
       <p class="sign-out"><a href="./" id="sign-out">Sign out</a></p>
     </section>
@@ -358,7 +358,7 @@
     }
 
     function friendlyStatus(status) {
-      return String(status || "").replace(/-/g, " ").replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); });
+      return String(status || "").replace(/-/g, " ").replace(/\b\w/g, function (letter) { return letter.toUpperCase(); });
     }
 
     function criticalityLabel(value) {
