@@ -31,7 +31,6 @@ A successful launch displays **My health summary**, patient details, and the ava
 | --- | --- |
 | index.html | Patient summary, OAuth redirect target, FHIR retrieval and rendering, result selector, and experimental sharing workflow. |
 | launch.html | Starts the standalone SMART authorization workflow. |
-| health.html | Static-hosting smoke check only; it does not test SMART authorization or FHIR access. |
 | .nojekyll | GitHub Pages marker. |
 
 ## Requirement 1: Working app and clear purpose
