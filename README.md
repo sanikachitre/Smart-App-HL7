@@ -185,7 +185,7 @@ No patient password, client secret, or fixed access token is intentionally store
 
 The app includes a patient-facing sharing action that assembles a FHIR document-style summary from the resources displayed in the dashboard, encrypts the document in the browser, and sends it to a public third-party SMART Health Link demonstration service. When the service accepts the upload, the app displays a share link and QR code.
 
-The workflow has been tested manually: the generated link opened in the recipient viewer and displayed an International Patient Summary, and the QR code was scanned successfully. The intended benefit is to let a patient share an existing summary instead of manually re-entering the same information.
+The workflow has been tested manually using synthetic sandbox data: the generated link opened in the recipient viewer and displayed an International Patient Summary, and the QR code was scanned successfully. This manual testing confirms that the demonstration flow worked in the tested scenario, but it does not constitute formal security testing, independent interoperability validation, or production-readiness assessment. The intended benefit is to let a patient share an existing summary instead of manually re-entering the same information.
 
 This is a demonstration integration, not a claim that the app or sharing service is certified or production-ready. The recipient link should be treated as sensitive because anyone who obtains it may be able to view the shared information. Use synthetic sandbox data only, share links privately, and explain that the workflow depends on third-party demonstration services.
 
